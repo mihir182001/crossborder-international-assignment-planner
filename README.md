@@ -55,7 +55,7 @@ The application is based on the following scenario:
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/mihir182001/crossborder-international-assignment-planner.git
 cd crossborder
 ```
 
@@ -177,4 +177,5 @@ The following government resources were used to inform the immigration section:
 - [Global Business Mobility sponsor guidance](https://www.gov.uk/government/publications/sponsor-a-global-business-mobility-worker)
 - [Immigration Skills Charge](https://www.gov.uk/uk-visa-sponsorship-employers/immigration-skills-charge)
 - [Home Office immigration and nationality fees](https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026)
+
 
