@@ -1,0 +1,684 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CrossBorder | International Assignment Planner</title>
+
+    <link rel="stylesheet" href="{% static 'assignments/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">CB</div>
+            <div>
+                <h1>CrossBorder</h1>
+                <p>International Assignment Planner</p>
+            </div>
+        </div>
+
+        <div class="header-info">
+            <span>Switzerland</span>
+            <span class="header-arrow">→</span>
+            <span>United Kingdom</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Page heading -->
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">GLOBAL MOBILITY MANAGEMENT</p>
+
+                <h2>International Assignment Overview</h2>
+
+                <p class="subtitle">
+                    Estimate employee relocation costs and understand
+                    UK immigration requirements.
+                </p>
+            </div>
+
+            <div class="assignment-status">
+                <span class="status-dot"></span>
+                Two-year assignment
+            </div>
+        </section>
+
+        <!-- Navigation tabs -->
+        <nav class="tabs">
+            <button
+                class="tab-button active"
+                data-tab="cost-tab"
+                type="button"
+            >
+                Assignment Cost
+            </button>
+
+            <button
+                class="tab-button"
+                data-tab="immigration-tab"
+                type="button"
+            >
+                Immigration Requirements
+            </button>
+        </nav>
+
+
+        <!-- ================================= -->
+        <!-- TAB 1: ASSIGNMENT COST CALCULATOR -->
+        <!-- ================================= -->
+
+        <section id="cost-tab" class="tab-content active">
+
+            <div class="section-heading">
+                <div>
+                    <h3>Assignment Details</h3>
+                    <p>
+                        Review or update the employee's assignment information.
+                    </p>
+                </div>
+            </div>
+
+            <!-- API messages -->
+            <div id="error-message" class="message error-message"></div>
+
+            <div id="success-message" class="message success-message"></div>
+
+
+            <!-- Assignment form -->
+            <form id="assignment-form">
+
+                <!-- Employee information -->
+                <div class="form-section">
+
+                    <h4>Employee Information</h4>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="employee-name">Employee Name</label>
+                            <input
+                                type="text"
+                                id="employee-name"
+                                value="Swiss Employee"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="employment-structure">
+                                Employment Structure
+                            </label>
+
+                            <select id="employment-structure">
+                                <option value="swiss_secondment">
+                                    Swiss parent remains legal employer
+                                </option>
+
+                                <option value="uk_local_employment">
+                                    UK subsidiary becomes legal employer
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="home-country">Home Country</label>
+                            <input
+                                type="text"
+                                id="home-country"
+                                value="Switzerland"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="host-country">Host Country</label>
+                            <input
+                                type="text"
+                                id="host-country"
+                                value="United Kingdom"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="home-city">Home City</label>
+                            <input
+                                type="text"
+                                id="home-city"
+                                value="Zurich"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="host-city">Host City</label>
+                            <input
+                                type="text"
+                                id="host-city"
+                                value="London"
+                                required
+                            >
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Assignment period -->
+                <div class="form-section">
+
+                    <h4>Assignment Period</h4>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="start-date">Start Date</label>
+                            <input
+                                type="date"
+                                id="start-date"
+                                value="2026-04-06"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-date">End Date</label>
+                            <input
+                                type="date"
+                                id="end-date"
+                                value="2028-04-05"
+                                required
+                            >
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Compensation -->
+                <div class="form-section">
+
+                    <h4>Salary and Compensation</h4>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="annual-salary">
+                                Annual Salary (CHF)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="annual-salary"
+                                value="150000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="annual-bonus">
+                                Annual Bonus (CHF)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="annual-bonus"
+                                value="20000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="exchange-rate">
+                                Exchange Rate (£1 = CHF)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="exchange-rate"
+                                value="1.10"
+                                min="0.0001"
+                                step="0.0001"
+                                required
+                            >
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Assignment benefits -->
+                <div class="form-section">
+
+                    <h4>Assignment Benefits and Expenses</h4>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="monthly-housing">
+                                Monthly Housing (£)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="monthly-housing"
+                                value="3000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="relocation-allowance">
+                                Relocation Allowance (CHF)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="relocation-allowance"
+                                value="5000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="moving-costs">
+                                Moving Costs (£)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="moving-costs"
+                                value="6000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="temporary-housing">
+                                Temporary Housing (£)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="temporary-housing"
+                                value="4000"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Calculate button -->
+                <div class="form-actions">
+
+                    <button
+                        type="button"
+                        id="calculate-button"
+                        class="primary-button"
+                    >
+                        Calculate Assignment Cost
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- Cost results -->
+            <section id="cost-results" class="results-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>Employer Cost Summary</h3>
+                        <p>
+                            Estimated cost of the two-year assignment.
+                        </p>
+                    </div>
+                </div>
+
+
+                <!-- Summary cards -->
+                <div class="summary-cards">
+
+                    <div class="summary-card">
+                        <p>Year 1 Employer Cost</p>
+                        <h3 id="year-1-total">£0.00</h3>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Year 2 Employer Cost</p>
+                        <h3 id="year-2-total">£0.00</h3>
+                    </div>
+
+                    <div class="summary-card highlight-card">
+                        <p>Total Two-Year Cost</p>
+                        <h3 id="two-year-total">£0.00</h3>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Assignment Cost Multiple</p>
+                        <h3 id="cost-multiple">0.00x</h3>
+                    </div>
+
+                </div>
+
+
+                <!-- Annual cost breakdown -->
+                <div class="form-section">
+
+                    <h4>Annual Cost Breakdown</h4>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Cost Component</th>
+                                    <th>Year 1 (£)</th>
+                                    <th>Year 2 (£)</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td>Gross Salary and Bonus</td>
+                                    <td id="y1-salary">-</td>
+                                    <td id="y2-salary">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Swiss Employer Social Security</td>
+                                    <td id="y1-social">-</td>
+                                    <td id="y2-social">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Employer-paid UK Income Tax</td>
+                                    <td id="y1-tax">-</td>
+                                    <td id="y2-tax">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Housing</td>
+                                    <td id="y1-housing">-</td>
+                                    <td id="y2-housing">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Relocation Allowance</td>
+                                    <td id="y1-allowance">-</td>
+                                    <td id="y2-allowance">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Moving Costs</td>
+                                    <td id="y1-moving">-</td>
+                                    <td id="y2-moving">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Temporary Housing</td>
+                                    <td id="y1-temporary">-</td>
+                                    <td id="y2-temporary">-</td>
+                                </tr>
+
+                                <!-- These IDs must match script.js -->
+                                <tr class="total-row">
+                                    <td>Total Employer Cost</td>
+                                    <td id="y1-total">-</td>
+                                    <td id="y2-total">-</td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+
+                <!-- Calculation assumptions -->
+                <div class="assumptions-section">
+
+                    <h4>Calculation Assumptions</h4>
+
+                    <ul id="assumptions-list">
+                        <li>
+                            Results will appear after calculation.
+                        </li>
+                    </ul>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- TAB 2: IMMIGRATION REQUIREMENTS   -->
+        <!-- ================================= -->
+
+        <section id="immigration-tab" class="tab-content">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>UK Immigration Requirements</h3>
+
+                    <p>
+                        Visa guidance for the Swiss employee's UK assignment.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="load-immigration"
+                    class="secondary-button"
+                >
+                    Load Immigration Information
+                </button>
+
+            </div>
+
+
+            <div id="immigration-error" class="message error-message"></div>
+
+
+            <div id="immigration-results">
+
+                <!-- Immigration summary -->
+                <div class="summary-cards">
+
+                    <div class="summary-card">
+                        <p>Employee Nationality</p>
+                        <h3 id="employee-nationality">Swiss</h3>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Assignment Duration</p>
+                        <h3 id="assignment-duration">2 Years</h3>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Estimated Applicant Costs</p>
+                        <h3 id="visa-total">£0.00</h3>
+                    </div>
+
+                </div>
+
+
+                <!-- Work visa -->
+                <div class="form-section">
+
+                    <h4>Recommended Work Visa</h4>
+
+                    <h3 id="visa-route">Loading...</h3>
+
+                    <p id="visa-description"></p>
+
+                    <h5>Eligibility Requirements</h5>
+
+                    <ul id="visa-requirements"></ul>
+
+                    <div class="notice">
+
+                        <strong>Important:</strong>
+
+                        <span id="visa-note"></span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Business visitor -->
+                <div class="form-section">
+
+                    <h4>Business Visit Before Assignment</h4>
+
+                    <div class="form-grid">
+
+                        <div class="summary-card">
+                            <p>Visitor Visa Required</p>
+                            <h3 id="visitor-visa">-</h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <p>Electronic Travel Authorisation</p>
+                            <h3 id="visitor-eta">-</h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <p>ETA Fee</p>
+                            <h3 id="eta-fee">-</h3>
+                        </div>
+
+                    </div>
+
+                    <h5>Permitted Activities</h5>
+
+                    <ul id="visitor-activities"></ul>
+
+                    <h5>Restrictions</h5>
+
+                    <ul id="visitor-restrictions"></ul>
+
+                </div>
+
+
+                <!-- Application costs -->
+                <div class="form-section">
+
+                    <h4>Application Costs and Processing Time</h4>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <tbody>
+
+                                <tr>
+                                    <td>Work Visa Application Fee</td>
+                                    <td id="visa-application-fee">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Immigration Health Surcharge</td>
+                                    <td id="health-surcharge">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Certificate of Sponsorship</td>
+                                    <td id="cos-fee">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Application Outside UK</td>
+                                    <td id="processing-outside">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Application Inside UK</td>
+                                    <td id="processing-inside">-</td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Employer obligations -->
+                <div class="form-section">
+
+                    <h4>Employer Responsibilities</h4>
+
+                    <ul id="employer-obligations"></ul>
+
+                </div>
+
+
+                <!-- Official sources -->
+                <div class="form-section">
+
+                    <h4>Official Government Sources</h4>
+
+                    <ul id="official-sources" class="source-list"></ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            CrossBorder | International Assignment Cost and Immigration Planner
+        </p>
+
+        <p>
+            Estimates are indicative and should be checked against current
+            official guidance.
+        </p>
+
+    </footer>
+
+
+    <!-- JavaScript -->
+    <script src="{% static 'assignments/script.js' %}"></script>
+
+</body>
+</html>
