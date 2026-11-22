@@ -220,7 +220,7 @@ The following government resources were used when researching the immigration re
 
 ## AI Tools Used
 
-**ChatGPT (OpenAI)** was used during the project for research and technical assistance.
+**ChatGPT** was used during the project for research and technical assistance.
 
 It was used to help with:
 
