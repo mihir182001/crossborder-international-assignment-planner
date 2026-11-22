@@ -1,4 +1,4 @@
-# CrossBorder – International Assignment Planner
+﻿# CrossBorder â€“ International Assignment Planner
 
 CrossBorder is a web application built with Python and Django to help companies plan international employee assignments. It focuses on the costs and UK immigration requirements involved when transferring an employee from Switzerland to the United Kingdom.
 
@@ -28,14 +28,14 @@ The application is based on the following scenario:
 | Home city | Zurich |
 | Host country | United Kingdom |
 | Host city | London |
-| Assignment period | 6 April 2026 – 5 April 2028 |
+| Assignment period | 6 April 2026 â€“ 5 April 2028 |
 | Annual salary | CHF 150,000 |
 | Annual bonus | CHF 20,000 |
-| Monthly housing | £3,000 |
+| Monthly housing | Â£3,000 |
 | Relocation allowance | CHF 5,000 (Year 1 only) |
-| Moving costs | £6,000 (Year 1 only) |
-| Temporary accommodation | £4,000 (Year 1 only) |
-| Exchange rate | £1 = CHF 1.10 |
+| Moving costs | Â£6,000 (Year 1 only) |
+| Temporary accommodation | Â£4,000 (Year 1 only) |
+| Exchange rate | Â£1 = CHF 1.10 |
 
 ## Technology Used
 
@@ -116,13 +116,13 @@ For the example assignment, the estimated costs are:
 
 | Cost component | Year 1 | Year 2 |
 |---|---:|---:|
-| Total employer cost | £319,659.96 | £299,759.13 |
+| Total employer cost | Â£319,659.96 | Â£299,759.13 |
 
-**Estimated total cost over two years: £619,419.09.**
+**Estimated total cost over two years: Â£619,419.09.**
 
 ## Immigration Assessment
 
-For the example scenario, the application identifies the Global Business Mobility – Senior or Specialist Worker route as a potential option.
+For the example scenario, the application identifies the Global Business Mobility â€“ Senior or Specialist Worker route as a potential option.
 
 It also explains the main requirements, including:
 
@@ -170,8 +170,8 @@ Visa fees and immigration requirements can change, so the latest official guidan
 
 The following government resources were used to inform the immigration section:
 
-- [Senior or Specialist Worker visa – Eligibility](https://www.gov.uk/senior-specialist-worker-visa/eligibility)
-- [Senior or Specialist Worker visa – Costs](https://www.gov.uk/senior-specialist-worker-visa/how-much-it-costs)
+- [Senior or Specialist Worker visa â€“ Eligibility](https://www.gov.uk/senior-specialist-worker-visa/eligibility)
+- [Senior or Specialist Worker visa â€“ Costs](https://www.gov.uk/senior-specialist-worker-visa/how-much-it-costs)
 - [Visiting the UK as a Swiss citizen](https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen)
 - [Electronic Travel Authorisation](https://www.gov.uk/eta)
 - [Global Business Mobility sponsor guidance](https://www.gov.uk/government/publications/sponsor-a-global-business-mobility-worker)
@@ -179,3 +179,18 @@ The following government resources were used to inform the immigration section:
 - [Home Office immigration and nationality fees](https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026)
 
 
+
+
+## AI Tools Used
+
+**ChatGPT (OpenAI)** was used during the project for:
+
+- Researching UK immigration routes, including the Global Business Mobility – Senior or Specialist Worker visa.
+- Understanding UK business visitor and Electronic Travel Authorisation requirements.
+- Researching UK income tax rules and Swiss tax and social security considerations.
+- Understanding employer sponsorship responsibilities and relocation-related tax considerations.
+- Technical guidance, implementation assistance, debugging and documentation support.
+
+Official GOV.UK resources were used to check immigration requirements, fees and guidance.
+
+The application was reviewed and tested during development.
