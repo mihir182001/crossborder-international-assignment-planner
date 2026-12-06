@@ -16,13 +16,17 @@ def create_eligibility_criterion(description, official_text, page_url):
 
 def calculate_assignment_duration(start_date, end_date):
     """
-    Calculate the duration of an assignment in years, months, and days.
+    Calculate the duration of an assignment in years.
     """
     total_days = (end_date - start_date).days
-    years = total_days // 365.25
+    years = total_days / 365.25
+    rounded_years = round(years)
 
-    if abs(years - round(years)) < 0.05:
-        return f"{round(years)} years"
+    if abs(years - rounded_years) < 0.05:
+        if rounded_years == 1:
+            return "1 year"
+        return f"{rounded_years} years"
+    return f"{years:.1f} years"
 
 def built_immigration_routes(assignment):
     """
