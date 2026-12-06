@@ -1,4 +1,5 @@
 from urllib.parse import quote
+from math import ceil
 
 def create_link(page_url, text):
     """
@@ -28,7 +29,43 @@ def calculate_assignment_duration(start_date, end_date):
         return f"{rounded_years} years"
     return f"{years:.1f} years"
 
-def built_immigration_routes(assignment):
+def calculate_immigration_costs(assignment):
+    """
+    Calculate the estimated immigration costs for a Swiss employee moving to the UK for an assignment.
+    """
+    total_days = (assignment.end_date - assignment.start_date).days
+    if total_days <= 0:
+        raise ValueError("The assignment end date must be after the start date.")
+
+    # Actual duration of assignment
+    assignment_duration_years = total_days / 365.25
+
+    # Immigration Health Surcharge (IHS) is charged per year of assignment
+    ihs_years = ceil(assignment_duration_years* 2) / 2  
+
+    # Current senior or specialist worker visa application fee 
+    if ihs_years <= 3:
+        visa_fee = 819
+    else:
+        visa_fee = 1618
+
+    ihs_rate_per_year = 1035
+    estimated_ihs = (ihs_years * ihs_rate_per_year)
+
+    applicant_total = visa_fee + estimated_ihs
+
+    return{
+        "assignment_duration_years": round(assignment_duration_years, 2),
+        "ihs_years": ihs_years,
+        "visa_fee_gbp": visa_fee,
+        "ihs_rate_per_year_gbp": ihs_rate_per_year,
+        "estimated_ihs_gbp": round(estimated_ihs, 2),
+        "estimated_applicant_total_gbp": round(applicant_total, 2),
+        "certificate_of_sponsorship_gbp": 525,
+    }
+   
+
+def build_immigration_routes(assignment):
     """
     Five Business
     """
@@ -232,7 +269,8 @@ def get_immigration_information(assignment):
     """
     assignment_duration = calculate_assignment_duration(assignment.start_date, assignment.end_date)
     annual_salary_gbp = (float(assignment.annual_salary_chf)/float(assignment.exchange_rate))
-    immigration_routes = built_immigration_routes(assignment)
+    immigration_routes = build_immigration_routes(assignment)
+    immigration_costs = calculate_immigration_costs(assignment)
 
     return {
         "employee_nationality": "Swiss",
@@ -298,20 +336,22 @@ def get_immigration_information(assignment):
         },
 
         "application_costs": {
-            "work_visa_application_outside_uk_gbp": 819,
-            "immigration_health_surcharge_per_year_gbp": 1035,
-            "assignment_duration_years": 2,
-            "estimated_health_surcharge_gbp": 2070,
-            "estimated_applicant_total_gbp": 2889,
-            "certificate_of_sponsorship_gbp": 525,
+            "work_visa_application_outside_uk_gbp": immigration_costs["visa_fee_gbp"],
+            "immigration_health_surcharge_per_year_gbp": immigration_costs["ihs_rate_per_year_gbp"],
+            "assignment_duration_years": immigration_costs["assignment_duration_years"],
+            "ihs_years": immigration_costs["ihs_years"],
+            "estimated_ihs_gbp": immigration_costs["estimated_ihs_gbp"],
+            "estimated_applicant_total_gbp": immigration_costs["estimated_applicant_total_gbp"],
+            "certificate_of_sponsorship_gbp": immigration_costs["certificate_of_sponsorship_gbp"],
             "additional_employer_costs": [
                 "Sponsor licence fee, if the UK company does not already hold a licence.",
                 "Immigration Skills Charge, where applicable.",
                 "Legal or immigration adviser fees, if used."
             ],
             "note": (
-                "Fees are indicative published amounts and should be "
-                "checked again when the application is submitted."
+                "These are indicative senior or specialist worker route costs"
+                "The final IHS depends on the visa"
+                " Permission granted"
             )
         },
 
