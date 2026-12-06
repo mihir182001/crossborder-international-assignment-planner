@@ -80,9 +80,7 @@ def calculate_tax_gross_up(taxable_assignment_income):
         # Use the latest tax estimate for the next iteration.
         employer_paid_tax = updated_employer_paid_tax
 
-    raise ArithmeticError(
-        "The tax gross-up did not converge."
-    )
+    raise ArithmeticError("The tax gross-up did not converge.")
 
 def calculate_home_country_net_pay(annual_salary_chf, annual_bonus_chf, exchange_rate):
     """
