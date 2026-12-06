@@ -13,7 +13,7 @@ GROSS_UP_TOLERANCE = Decimal("0.01")
 MAX_ITERATIONS = 1000
 
 
-def calculate_tax_gross_up(taxable_assignment_income):
+def calculate_tax_gross_up(taxable_assignment_income, tax_year=None):
     """
     Calculate the employer-paid UK income tax, including the
     additional tax that must be paid on the employer-paid tax.
@@ -33,10 +33,7 @@ def calculate_tax_gross_up(taxable_assignment_income):
         not taxable_assignment_income.is_finite()
         or taxable_assignment_income < 0
     ):
-        raise ValueError(
-            "Taxable assignment income must be a "
-            "non-negative finite number."
-        )
+        raise ValueError("Taxable assignment income must be a non-negative finite number.")
 
     # Start with an initial estimate of zero employer-paid tax.
     employer_paid_tax = Decimal("0.00")
@@ -45,19 +42,15 @@ def calculate_tax_gross_up(taxable_assignment_income):
 
         # Add the current tax estimate to the assignment income
         # to calculate the total grossed-up income.
-        grossed_up_income = (
-            taxable_assignment_income + employer_paid_tax
-        )
+        grossed_up_income = (taxable_assignment_income + employer_paid_tax)
 
         # Calculate the UK tax liability on the grossed-up income.
-        tax_result = calculate_uk_income_tax(grossed_up_income)
+        tax_result = calculate_uk_income_tax(grossed_up_income, tax_year)
 
         updated_employer_paid_tax = tax_result["total_tax"]
 
         # Check whether the calculation has converged.
-        difference = abs(
-            updated_employer_paid_tax - employer_paid_tax
-        )
+        difference = abs(updated_employer_paid_tax - employer_paid_tax)
 
         if difference < GROSS_UP_TOLERANCE:
 
@@ -65,9 +58,7 @@ def calculate_tax_gross_up(taxable_assignment_income):
                 taxable_assignment_income + updated_employer_paid_tax
             )
 
-            final_tax_result = calculate_uk_income_tax(
-                final_grossed_up_income
-            )
+            final_tax_result = calculate_uk_income_tax(final_grossed_up_income, tax_year)
 
             return {
                 "taxable_assignment_income": taxable_assignment_income,
@@ -123,7 +114,7 @@ def calculate_home_country_net_pay(annual_salary_chf, annual_bonus_chf, exchange
     }
 
 
-def calculate_assignment_tax(net_home_pay_gbp, taxable_benefits_gbp):
+def calculate_assignment_tax(net_home_pay_gbp, taxable_benefits_gbp, tax_year=None):
     """
     Calculate the employer-paid UK income tax on the employee's
     assignment income, including the tax-on-tax gross-up.
@@ -150,7 +141,7 @@ def calculate_assignment_tax(net_home_pay_gbp, taxable_benefits_gbp):
     taxable_assignment_income = (net_home_pay_gbp + taxable_benefits_gbp)
 
     # Calculate the UK tax that the employer must pay including the additional tax arising from the tax payment itself.
-    gross_up_result = calculate_tax_gross_up(taxable_assignment_income)
+    gross_up_result = calculate_tax_gross_up(taxable_assignment_income, tax_year)
 
     return {
         "net_home_pay_gbp": net_home_pay_gbp,
@@ -207,9 +198,19 @@ def calculate_annual_assignment_cost(
         year_number=year_number,
     )
 
-    # Calculate the employer-paid UK tax, including tax-on-tax.
-    uk_tax = calculate_assignment_tax(home_pay["net_pay_gbp"], benefits["total_taxable_benefits_gbp"])
+    # Assign the correct UK tax year.
+    tax_year = {1: "2026/27", 2: "2027/28"}.get(year_number)
+    if tax_year is None:
+        raise ValueError("Year number must be either 1 or 2.")
 
+    # Calculate the employer-paid UK income tax on the assignment income.
+    uk_tax = calculate_assignment_tax(
+        net_home_pay_gbp=home_pay["net_pay_gbp"],
+        taxable_benefits_gbp=benefits["total_taxable_benefits_gbp"],
+        tax_year=tax_year,
+    )
+
+    
     # Calculate the actual expenses paid by the employer.
     housing_cost = Decimal(str(monthly_housing_gbp)) * Decimal("12")
 
@@ -235,6 +236,7 @@ def calculate_annual_assignment_cost(
         "gross_compensation_gbp": gross_compensation_gbp.quantize(Decimal("0.01")),
         "swiss_employer_social_security_gbp": employer_social_security_gbp.quantize(Decimal("0.01")),
         "employer_paid_uk_tax_gbp": uk_tax["employer_paid_uk_tax_gbp"],
+        "uk_tax_breakdown": uk_tax["uk_tax_breakdown"],
         "housing_cost_gbp": housing_cost.quantize(Decimal("0.01")),
         "relocation_allowance_gbp": relocation_allowance.quantize(Decimal("0.01")),
         "moving_cost_gbp": moving_cost.quantize(Decimal("0.01")),
