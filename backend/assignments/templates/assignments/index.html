@@ -25,7 +25,7 @@
 
         <div class="header-info">
             <span>Switzerland</span>
-            <span class="header-arrow">→</span>
+            <span class="header-arrow">â†’</span>
             <span>United Kingdom</span>
         </div>
     </header>
@@ -124,6 +124,31 @@
 
                                 <option value="uk_local_employment">
                                     UK subsidiary becomes legal employer
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Company relationship -->
+                        <div class="form-group">
+                            <label for="company-relationship">
+                                Company Relationship
+                            </label>
+
+                            <select id="company-relationship">
+                                <option value="not_specified" selected>
+                                    Unknown / Not specified
+                                </option>
+
+                                <option value="existing_uk_subsidiary">
+                                    Existing UK subsidiary within the same group
+                                </option>
+
+                                <option value="new_uk_branch">
+                                    New UK branch being established
+                                </option>
+
+                                <option value="unrelated_uk_organisation">
+                                    Unrelated UK organisation
                                 </option>
                             </select>
                         </div>
@@ -242,7 +267,7 @@
 
                         <div class="form-group">
                             <label for="exchange-rate">
-                                Exchange Rate (£1 = CHF)
+                                Exchange Rate (Â£1 = CHF)
                             </label>
 
                             <input
@@ -268,7 +293,7 @@
 
                         <div class="form-group">
                             <label for="monthly-housing">
-                                Monthly Housing (£)
+                                Monthly Housing (Â£)
                             </label>
 
                             <input
@@ -298,7 +323,7 @@
 
                         <div class="form-group">
                             <label for="moving-costs">
-                                Moving Costs (£)
+                                Moving Costs (Â£)
                             </label>
 
                             <input
@@ -313,7 +338,7 @@
 
                         <div class="form-group">
                             <label for="temporary-housing">
-                                Temporary Housing (£)
+                                Temporary Housing (Â£)
                             </label>
 
                             <input
@@ -364,17 +389,17 @@
 
                     <div class="summary-card">
                         <p>Year 1 Employer Cost</p>
-                        <h3 id="year-1-total">£0.00</h3>
+                        <h3 id="year-1-total">Â£0.00</h3>
                     </div>
 
                     <div class="summary-card">
                         <p>Year 2 Employer Cost</p>
-                        <h3 id="year-2-total">£0.00</h3>
+                        <h3 id="year-2-total">Â£0.00</h3>
                     </div>
 
                     <div class="summary-card highlight-card">
                         <p>Total Two-Year Cost</p>
-                        <h3 id="two-year-total">£0.00</h3>
+                        <h3 id="two-year-total">Â£0.00</h3>
                     </div>
 
                     <div class="summary-card">
@@ -397,8 +422,8 @@
                             <thead>
                                 <tr>
                                     <th>Cost Component</th>
-                                    <th>Year 1 (£)</th>
-                                    <th>Year 2 (£)</th>
+                                    <th>Year 1 (Â£)</th>
+                                    <th>Year 2 (Â£)</th>
                                 </tr>
                             </thead>
 
@@ -526,7 +551,7 @@
 
                     <div class="summary-card">
                         <p>Estimated Applicant Costs</p>
-                        <h3 id="visa-total">£0.00</h3>
+                        <h3 id="visa-total">Â£0.00</h3>
                     </div>
 
                 </div>

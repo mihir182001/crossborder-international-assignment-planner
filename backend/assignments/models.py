@@ -10,7 +10,10 @@ class Assignment(models.Model):
         ("swiss_secondment", "Swiss parent remains legal employer"),
         ("uk_local_employment", "UK subsidiary becomes legal employer"),
     ]
+    # Relationship between the Swiss and UK organisations
+    COMPANY_RELATIONSHIP_CHOICES = [("existing_uk_subsidiary", "Existing UK subsidary within the same group"), ("new_uk_branch", "New UK branch within the same group"), ("unrelated_uk_organisation", "Unrelated UK organisation"), ("not_specified", "Not specified") ]
 
+    
     # Employee Details
     employee_name = models.CharField(max_length=100, default="Employee")
     home_country = models.CharField(max_length=50, default="Switzerland")
@@ -20,8 +23,11 @@ class Assignment(models.Model):
 
     # Employment arrangement for the international assignment.
     employment_structure = models.CharField( max_length=30, choices=EMPLOYMENT_STRUCTURE_CHOICES, default="swiss_secondment")
- 
 
+    # Store the relationship between the Swiss and UK organisations
+    company_relationship = models.CharField(max_length=40, choices=COMPANY_RELATIONSHIP_CHOICES, default="not_specified")
+
+ 
     # Annual compensation paid under the home country contract of employment
     annual_salary_chf = models.DecimalField(max_digits=12, decimal_places=2, default=150000)
     annual_bonus_chf = models.DecimalField(max_digits=12, decimal_places=2, default=20000)

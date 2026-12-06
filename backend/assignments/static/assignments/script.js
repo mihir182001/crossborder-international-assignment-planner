@@ -71,6 +71,7 @@ function populateAssignmentForm(assignment) {
     const fields = {
         "employee-name": "employee_name",
         "employment-structure": "employment_structure",
+        "company-relationship": "company_relationship",
         "home-country": "home_country",
         "host-country": "host_country",
         "home-city": "home_city",
@@ -148,6 +149,7 @@ async function calculateAssignmentCost() {
             ...savedAssignment,
             employee_name: document.getElementById("employee-name").value.trim(),
             employment_structure: document.getElementById("employment-structure").value,
+            company_relationship: document.getElementById("company-relationship").value,
             home_city: document.getElementById("home-city").value.trim(),
             host_city: document.getElementById("host-city").value.trim(),
             start_date: document.getElementById("start-date").value,
