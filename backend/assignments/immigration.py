@@ -1,13 +1,244 @@
+from urllib.parse import quote
 
-def get_immigration_information():
+def create_link(page_url, text):
+    """
+    Create a GOV.UK clickable link for the given page URL and display text.
+    """
+    text = quote(text, safe='')
+    return f"{page_url}#:~:text={text}"
+
+
+def create_eligibility_criterion(description, official_text, page_url):
+    """
+    Create a dictionary representing an eligibility criterion for a UK work visa.
+    """
+    return {"description": description, "official_text": official_text, "url": create_link(page_url, official_text)}
+
+def calculate_assignment_duration(start_date, end_date):
+    """
+    Calculate the duration of an assignment in years, months, and days.
+    """
+    total_days = (end_date - start_date).days
+    years = total_days // 365.25
+
+    if abs(years - round(years)) < 0.05:
+        return f"{round(years)} years"
+
+def built_immigration_routes(assignment):
+    """
+    Five Business
+    """
+    company_relationship = assignment.company_relationship
+    employment_structure = assignment.employment_structure
+
+    senior_status = "Further imformation is required"
+
+    if company_relationship == "existing_uk_subsidiary":
+        if employment_structure == "swiss_secondment":
+            senior_status = "Relevant"
+        else:
+            senior_status = "Requires employement structure review"
+    elif company_relationship == "new_uk_branch":
+        senior_status = "Check whether the UK business has started the trading"
+    elif company_relationship == "unrelated_uk_organisation":
+        senior_status = "Not indicated by the selected relationship"
+
+    routes = []
+    # 1. Senior or Specialist Worker
+    routes.append({
+        "route": "Senior or Specialist Worker",
+        "status": senior_status,
+        "description": (
+            "For an existing senior manager or specialist employee "
+            "transferring to an eligible UK business linked to their employer."
+        ),
+        "maximum_stay": (
+            "Up to 5 years in any 6-year period below £73,900 salary, "
+            "or 9 years in any 10-year period at or above £73,900."
+        ),
+        "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
+        "eligibility_criteria": [
+            create_eligibility_criterion(
+                "The UK employer must be an approved sponsor.",
+                "approved by the Home Office as a sponsor",
+                "https://www.gov.uk/senior-specialist-worker-visa"
+            ),
+            create_eligibility_criterion(
+                "The employee must have a valid Certificate of Sponsorship.",
+                "valid certificate of sponsorship",
+                "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The job must use an eligible occupation code.",
+                "eligible occupations",
+                "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "Salary must meet the general threshold and occupation going rate.",
+                "£52,500 or the 'going rate' for your job",
+                "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
+            )
+        ],
+        "official_url": (
+            "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
+        )
+    })
+
+    # 2. UK Expansion Worker
+    expansion_status = (
+        "Potentially relevant - check that the UK branch has not started trading"
+        if company_relationship == "new_uk_branch"
+        else "Not indicated by the selected relationship"
+    )
+
+    routes.append({
+        "route": "UK Expansion Worker",
+        "status": expansion_status,
+        "description": (
+            "For a senior manager or specialist employee sent to establish "
+            "a UK branch of an overseas business that has not started trading."
+        ),
+        "maximum_stay": "Up to 2 years.",
+        "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
+        "eligibility_criteria": [
+            create_eligibility_criterion(
+                "The UK business must not have started trading.",
+                "has not started trading in the UK yet",
+                "https://www.gov.uk/uk-expansion-worker-visa"
+            ),
+            create_eligibility_criterion(
+                "The employee must have a valid Certificate of Sponsorship.",
+                "valid certificate of sponsorship",
+                "https://www.gov.uk/uk-expansion-worker-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The job must use an eligible occupation code.",
+                "eligible occupations",
+                "https://www.gov.uk/uk-expansion-worker-visa/eligibility"
+            )
+        ],
+        "official_url": (
+            "https://www.gov.uk/uk-expansion-worker-visa/eligibility"
+        )
+    })
+
+    # 3. Graduate Trainee
+    graduate_status = (
+        "Conditional - requires a formal graduate training programme"
+    )
+
+    routes.append({
+        "route": "Graduate Trainee",
+        "status": graduate_status,
+        "description": (
+            "For employees taking part in a structured graduate training "
+            "programme leading to a managerial or specialist role."
+        ),
+        "maximum_stay": "Up to 12 months.",
+        "processing_time": "Usually 3 weeks outside the UK.",
+        "eligibility_criteria": [
+            create_eligibility_criterion(
+                "The employee must be part of a graduate training programme.",
+                "graduate training programme",
+                "https://www.gov.uk/graduate-trainee-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The employee must have worked overseas for the required period.",
+                "worked for your sponsor outside the UK",
+                "https://www.gov.uk/graduate-trainee-visa/eligibility"
+            )
+        ],
+        "official_url": (
+            "https://www.gov.uk/graduate-trainee-visa/eligibility"
+        )
+    })
+
+    # 4. Service Supplier
+    routes.append({
+        "route": "Service Supplier",
+        "status": (
+            "Conditional - requires a qualifying international trade agreement"
+        ),
+        "description": (
+            "For an overseas employee or self-employed professional "
+            "providing services under a qualifying international trade agreement."
+        ),
+        "maximum_stay": (
+            "Depends on the applicable international trade agreement."
+        ),
+        "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
+        "eligibility_criteria": [
+            create_eligibility_criterion(
+                "The service must be covered by a qualifying trade agreement.",
+                "international trade agreement",
+                "https://www.gov.uk/service-supplier-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The UK business must be an approved sponsor.",
+                "approved sponsor",
+                "https://www.gov.uk/service-supplier-visa/eligibility"
+            )
+        ],
+        "official_url": (
+            "https://www.gov.uk/service-supplier-visa/eligibility"
+        )
+    })
+
+    # 5. Secondment Worker
+    secondment_status = (
+        "Conditional - requires a qualifying contract worth at least £50 million"
+        if company_relationship == "unrelated_uk_organisation"
+        else "Not indicated by the selected relationship"
+    )
+
+    routes.append({
+        "route": "Secondment Worker",
+        "status": secondment_status,
+        "description": (
+            "For an employee seconded to a UK organisation under a "
+            "qualifying high-value contract."
+        ),
+        "maximum_stay": "Up to 2 years.",
+        "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
+        "eligibility_criteria": [
+            create_eligibility_criterion(
+                "The contract must be worth at least £50 million.",
+                "worth at least £50 million",
+                "https://www.gov.uk/secondment-worker-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The employee must have the required overseas employment history.",
+                "worked for your overseas employer",
+                "https://www.gov.uk/secondment-worker-visa/eligibility"
+            )
+        ],
+        "official_url": (
+            "https://www.gov.uk/secondment-worker-visa/eligibility"
+        )
+    })
+
+    return routes
+
+
+
+def get_immigration_information(assignment):
     """
     Return UK immigration guidance for a Swiss employee
     undertaking a two-year assignment in London.
     """
+    assignment_duration = calculate_assignment_duration(assignment.start_date, assignment.end_date)
+    annual_salary_gbp = (float(assignment.annual_salary_chf)/float(assignment.exchange_rate))
+    immigration_routes = built_immigration_routes(assignment)
 
     return {
         "employee_nationality": "Swiss",
-        "assignment_duration": "2 years",
+        "assignment_duration": assignment_duration,
+        "immigration_routes": immigration_routes,
+        "assignment_details": {
+            "employment_structure": assignment.employment_structure,
+            "company_relationship": assignment.company_relationship,
+            "annual_salary_gbp": round(annual_salary_gbp, 2)
+        },
 
         "recommended_work_visa": {
             "route": "Global Business Mobility - Senior or Specialist Worker",
@@ -23,8 +254,8 @@ def get_immigration_information():
                 "The employee must satisfy the route's employment history requirements."
             ],
             "salary_threshold_gbp": 52500,
-            "employee_salary_gbp": 154545.45,
-            "salary_requirement_met": True,
+            "employee_salary_gbp": round(annual_salary_gbp, 2),
+            "salary_requirement_met": None,
             "important_note": (
                 "The salary comparison is indicative. The employer must "
                 "check eligible guaranteed pay and the occupation-specific "
