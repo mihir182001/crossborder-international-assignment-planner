@@ -272,8 +272,8 @@ function displayImmigrationResults(information) {
     const costs = information.application_costs;
     const processing = information.processing_time;
 
-// Display global business mobility information.
-displayImmigrationRoutes(information.immigration_routes || []);
+    // Display Global Business Mobility route comparisons.
+    displayImmigrationRoutes(information.immigration_routes || []);
 
     document.getElementById("employee-nationality").textContent =
         information.employee_nationality;
@@ -347,6 +347,7 @@ displayImmigrationRoutes(information.immigration_routes || []);
     });
 }
 
+
 // Display available Global Business Mobility immigration routes.
 function displayImmigrationRoutes(routes) {
     const routesContainer = document.getElementById("immigration-routes");
@@ -360,31 +361,69 @@ function displayImmigrationRoutes(routes) {
     }
 
     routes.forEach(route => {
+        // Create the immigration route card.
         const card = document.createElement("div");
-        card.className = "form-section";
+        card.className = "immigration-route-card";
 
+        // Route heading.
         const heading = document.createElement("h4");
         heading.textContent = route.route;
 
-        const status = document.createElement("p");
+        // Assessment status badge.
+        const status = document.createElement("span");
+        status.className = "route-status";
+
+        const routeStatus = (route.status || "").toLowerCase();
+
+        if (routeStatus.includes("conditional")) {
+            status.classList.add("conditional");
+        } else if (
+            routeStatus.includes("relevant") &&
+            !routeStatus.includes("not indicated")
+        ) {
+            status.classList.add("relevant");
+        } else {
+            status.classList.add("not-indicated");
+        }
+
         status.textContent = `Assessment: ${route.status}`;
 
+        // Route description.
         const description = document.createElement("p");
+        description.className = "immigration-route-description";
         description.textContent = route.description;
 
+        // Processing time information.
         const processing = document.createElement("p");
-        processing.textContent =
-            `Processing time: ${route.processing_time}`;
+        processing.className = "route-detail";
 
+        const processingLabel = document.createElement("strong");
+        processingLabel.textContent = "Processing time: ";
+
+        processing.append(
+            processingLabel,
+            document.createTextNode(route.processing_time || "Not available")
+        );
+
+        // Maximum stay information.
         const maximumStay = document.createElement("p");
-        maximumStay.textContent =
-            `Maximum stay: ${route.maximum_stay}`;
+        maximumStay.className = "route-detail";
 
+        const maximumStayLabel = document.createElement("strong");
+        maximumStayLabel.textContent = "Maximum stay: ";
+
+        maximumStay.append(
+            maximumStayLabel,
+            document.createTextNode(route.maximum_stay || "Not available")
+        );
+
+        // Eligibility criteria heading.
         const criteriaHeading = document.createElement("h5");
         criteriaHeading.textContent = "Eligibility criteria";
 
         const criteriaList = document.createElement("ul");
 
+        // Add individual eligibility criteria.
         (route.eligibility_criteria || []).forEach(criterion => {
             const item = document.createElement("li");
 
@@ -404,6 +443,7 @@ function displayImmigrationRoutes(routes) {
             criteriaList.appendChild(item);
         });
 
+        // Add all elements to the route card.
         card.append(
             heading,
             status,
@@ -414,6 +454,7 @@ function displayImmigrationRoutes(routes) {
             criteriaList
         );
 
+        // Add the completed card to the dashboard.
         routesContainer.appendChild(card);
     });
 }
