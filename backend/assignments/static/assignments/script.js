@@ -247,7 +247,7 @@ async function loadImmigrationInformation() {
 
     try {
         const information = await fetchApi(
-            `${API_BASE_URL}/immigration/`
+            `${API_BASE_URL}/immigration/?assignment_id=${ASSIGNMENT_ID}`
         );
 
         displayImmigrationResults(information);
@@ -271,6 +271,9 @@ function displayImmigrationResults(information) {
     const visitor = information.business_visit_before_assignment;
     const costs = information.application_costs;
     const processing = information.processing_time;
+
+// Display global business mobility information.
+displayImmigrationRoutes(information.immigration_routes || []);
 
     document.getElementById("employee-nationality").textContent =
         information.employee_nationality;
@@ -309,7 +312,7 @@ function displayImmigrationResults(information) {
         formatMoney(costs.work_visa_application_outside_uk_gbp);
 
     document.getElementById("health-surcharge").textContent =
-        formatMoney(costs.estimated_health_surcharge_gbp);
+        formatMoney(costs.estimated_ihs_gbp);
 
     document.getElementById("cos-fee").textContent =
         formatMoney(costs.certificate_of_sponsorship_gbp);
@@ -341,6 +344,77 @@ function displayImmigrationResults(information) {
 
         listItem.appendChild(link);
         sourceList.appendChild(listItem);
+    });
+}
+
+// Display available Global Business Mobility immigration routes.
+function displayImmigrationRoutes(routes) {
+    const routesContainer = document.getElementById("immigration-routes");
+
+    routesContainer.replaceChildren();
+
+    if (!routes || routes.length === 0) {
+        routesContainer.textContent =
+            "No immigration route assessments are available.";
+        return;
+    }
+
+    routes.forEach(route => {
+        const card = document.createElement("div");
+        card.className = "form-section";
+
+        const heading = document.createElement("h4");
+        heading.textContent = route.route;
+
+        const status = document.createElement("p");
+        status.textContent = `Assessment: ${route.status}`;
+
+        const description = document.createElement("p");
+        description.textContent = route.description;
+
+        const processing = document.createElement("p");
+        processing.textContent =
+            `Processing time: ${route.processing_time}`;
+
+        const maximumStay = document.createElement("p");
+        maximumStay.textContent =
+            `Maximum stay: ${route.maximum_stay}`;
+
+        const criteriaHeading = document.createElement("h5");
+        criteriaHeading.textContent = "Eligibility criteria";
+
+        const criteriaList = document.createElement("ul");
+
+        (route.eligibility_criteria || []).forEach(criterion => {
+            const item = document.createElement("li");
+
+            if (criterion.url) {
+                const link = document.createElement("a");
+
+                link.textContent = criterion.description;
+                link.href = criterion.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                item.appendChild(link);
+            } else {
+                item.textContent = criterion.description;
+            }
+
+            criteriaList.appendChild(item);
+        });
+
+        card.append(
+            heading,
+            status,
+            description,
+            processing,
+            maximumStay,
+            criteriaHeading,
+            criteriaList
+        );
+
+        routesContainer.appendChild(card);
     });
 }
 
