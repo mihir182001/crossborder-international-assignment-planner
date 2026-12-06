@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-# UK income tas rules for the 2026.27 tax year.
-# The assigment requires these rates to be used for both years.
+# UK income tax rules for the 2026/2027 and 2027/2028 tax years.
+
 
 TAX_YEARS = ["2026/27", "2027/28"]
 TAX_REGION = "England"
@@ -17,11 +17,11 @@ PENCE = Decimal("0.01")
 
 TAX_SOURCES = [
     {
-        "name": "HMRC – Income Tax rates and Personal Allowances",
+        "name": "HMRC - Income Tax rates and Personal Allowances",
         "url": "https://www.gov.uk/income-tax-rates",
     },
     {
-        "name": "HM Treasury – Budget 2026, Annex A",
+        "name": "HM Treasury - Budget 2026, Annex A",
         "url": (
             "https://www.gov.uk/government/publications/"
             "budget-2026"
@@ -69,7 +69,7 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
     tax_breakdown = [
         {
             "name": "Basic Rate",
-            "taxable_income": "Up to £37,700",
+            "taxable_income": "Up to GBP 37,700",
             "rate": "20%",
             "rate_decimal": BASIC_RATE,
             "income_taxed": basic_rate_income.quantize(PENCE),
@@ -77,7 +77,7 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
         },
         {
             "name": "Higher Rate",
-            "taxable_income": "£37,701 to £125,140",
+            "taxable_income": "GBP 37,701 to GBP 125,140",
             "rate": "40%",
             "rate_decimal": HIGHER_RATE,
             "income_taxed": higher_rate_income.quantize(PENCE),
@@ -85,7 +85,7 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
         },
         {
             "name": "Additional Rate",
-            "taxable_income": "Above £125,140",
+            "taxable_income": "Above GBP 125,140",
             "rate": "45%",
             "rate_decimal": ADDITIONAL_RATE,
             "income_taxed": additional_rate_income.quantize(PENCE),
@@ -103,7 +103,7 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
         "personal_allowance_taper_starts_at": (
             PERSONAL_ALLOWANCE_TAPER_LIMIT.quantize(PENCE)
         ),
-        "personal_allowance_reduction_rate": "£1 for every £2",
+        "personal_allowance_reduction_rate": "GBP 1 for every GBP 2",
         "taxable_income": taxable_income.quantize(PENCE),
         "basic_rate_income": basic_rate_income.quantize(PENCE),
         "higher_rate_income": higher_rate_income.quantize(PENCE),

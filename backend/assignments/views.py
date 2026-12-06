@@ -106,7 +106,7 @@ def assignment_cost_estimate(request, pk):
             "Swiss social security coverage continues subject to a valid posting certificate.",
             "Swiss employer AHV/IV/EO and unemployment insurance are included.",
             "BVG, accident insurance and family allowance contributions are excluded.",
-            "UK tax rates are held constant at the 2026/27 rates for both years.",
+            "UK income tax rates and thresholds are based on the 2026/2027 and 2027/2028 rules for England.",
             "Relocation exemption and accommodation benefit treatment are provisional assumptions.",
         ],
     })
