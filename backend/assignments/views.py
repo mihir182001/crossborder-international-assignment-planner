@@ -118,7 +118,14 @@ def immigration_information(request):
     moving to the UK for the assignment.
     """
 
-    information = get_immigration_information()
+    # Find the assignment ID
+    assignment_id = request.query_params.get("assignment_id")
+    if not assignment_id:
+        return Response({"error": "Missing assignment_id parameter."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # Retrieve the assignment from the database
+    assignment = get_object_or_404(Assignment, pk=assignment_id)
+    information = get_immigration_information(assignment)
     return Response(information)
 
 def dashboard(request):

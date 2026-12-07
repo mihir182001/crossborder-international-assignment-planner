@@ -13,7 +13,7 @@ def create_eligibility_criterion(description, official_text, page_url):
     """
     Create a dictionary representing an eligibility criterion for a UK work visa.
     """
-    return {"description": description, "official_text": official_text, "url": create_link(page_url, official_text)}
+    return {"description": description, "official_text": official_text, "source_url": page_url, "url": create_link(page_url, official_text)}
 
 def calculate_assignment_duration(start_date, end_date):
     """
@@ -260,6 +260,51 @@ def build_immigration_routes(assignment):
 
     return routes
 
+def get_immigration_route(assignment):
+    """
+    Identify the immigration route to assess based on the relationship of the company and employment structure.
+    """
+    company_relationship = assignment.company_relationship
+    employment_structure = assignment.employment_structure
+
+    if company_relationship == "not_specified":
+        return{
+            "route": None,
+            "status": "Not specified",
+            "reason": "The relationship between the Swiss and UK organisations is not specified."
+        }
+
+    if company_relationship == "existing_uk_subsidiary":
+        if employment_structure == "swiss_secondment":
+            return{
+                "route": "Global Business Mobility - Senior or Specialist Worker",
+                "status": "Relevant",
+                "reason": "The employee is transferred from a Swiss organisation to an existing UK subsidiary."
+            }
+
+        return{
+            "route": "Skilled Worker",
+            "status": "Further assessment required",
+            "reason": "The UK subsidiary is the legal employer and the Skilled Worker route may need to be assessed."
+        }
+    if company_relationship == "new_uk_branch":
+        return{
+            "route": None,
+            "status": "Relevant",
+            "reason": "The employee is transferred to a new UK branch that has not started trading."
+        }
+    if company_relationship == "unrelated_uk_organisation":
+        return{
+            "route": None,
+            "status": "Requires further assessment",
+            "reason": "Assess whether the arangement qualifies  under the Secondment Worker route or other applicable routes."
+        }
+
+    return{
+        "route": None,
+        "status" : "Further imformation is required",
+        "reason": "The selected company relationship is not clearly defined"
+    }
 
 
 def get_immigration_information(assignment):
@@ -271,6 +316,7 @@ def get_immigration_information(assignment):
     annual_salary_gbp = (float(assignment.annual_salary_chf)/float(assignment.exchange_rate))
     immigration_routes = build_immigration_routes(assignment)
     immigration_costs = calculate_immigration_costs(assignment)
+    recommended_route = get_immigration_route(assignment)
 
     return {
         "employee_nationality": "Swiss",
@@ -282,31 +328,48 @@ def get_immigration_information(assignment):
             "annual_salary_gbp": round(annual_salary_gbp, 2)
         },
 
-        "recommended_work_visa": {
-            "route": "Global Business Mobility - Senior or Specialist Worker",
-            "suitable_for": (
-                "An existing senior manager or specialist employee "
-                "transferring temporarily to an eligible UK group company."
-            ),
-            "requirements": [
-                "The UK sponsor must hold a valid sponsor licence.",
-                "The employee must receive a valid Certificate of Sponsorship.",
-                "The sponsored job must use an eligible occupation code.",
-                "The salary must meet the general threshold and the occupation's going rate.",
-                "The employee must satisfy the route's employment history requirements."
-            ],
-            "salary_threshold_gbp": 52500,
+         "recommended_work_visa": {
+             "route": recommended_route["route"],
+            "status": recommended_route["status"],
+            "reason": recommended_route["reason"],
             "employee_salary_gbp": round(annual_salary_gbp, 2),
-            "salary_requirement_met": None,
-            "important_note": (
-                "The salary comparison is indicative. The employer must "
-                "check eligible guaranteed pay and the occupation-specific "
-                "going rate before confirming eligibility."
+
+            "suitable_for": (
+                "An existing senior manager or specialist employee transferring temporarily to an eligible UK group company."
+                if recommended_route["route"] == "Global Business Mobility - Senior or Specialist Worker"
+                else None
             ),
+
+            "requirements": (
+                [
+                    "The UK sponsor must hold a valid sponsor licence.",
+                    "The employee must receive a valid Certificate of Sponsorship.",
+                    "The sponsored job must use an eligible occupation code.",
+                    "The salary must meet the general threshold and the occupation's going rate.",
+                    "The employee must satisfy the route's employment history requirements."
+                ]
+                if recommended_route["route"] == "Global Business Mobility - Senior or Specialist Worker"
+                else []
+            ),
+
+            "salary_threshold_gbp": (
+                52500
+                if recommended_route["route"] == "Global Business Mobility - Senior or Specialist Worker"
+                else None
+            ),
+
+            "salary_requirement_met": None,
+
+            "important_note": (
+                "The salary comparison is indicative. The employer must check eligible guaranteed pay and the occupation-specific going rate before confirming eligibility."
+                if recommended_route["route"] == "Global Business Mobility - Senior or Specialist Worker"
+                else "Route selection is preliminary. The employer must confirm the route and eligibility requirements with the UK Home Office."
+            ),
+
             "maximum_stay": (
-                "Up to 5 years in any 6-year period if salary is below "
-                "£73,900, or 9 years in any 10-year period if salary is "
-                "£73,900 or more, subject to visa conditions."
+                "Up to 5 years in any 6-year period if salary is below £73,900, or 9 years in any 10-year period if salary is £73,900 or more, subject to visa conditions."
+                if recommended_route["route"] == "Global Business Mobility - Senior or Specialist Worker"
+                else None
             )
         },
 
@@ -349,9 +412,8 @@ def get_immigration_information(assignment):
                 "Legal or immigration adviser fees, if used."
             ],
             "note": (
-                "These are indicative senior or specialist worker route costs"
-                "The final IHS depends on the visa"
-                " Permission granted"
+                "These are indicative costs based on the Senior or Specialist Worker route. "
+                "Actual fees depend on the immigration route and visa duration."
             )
         },
 

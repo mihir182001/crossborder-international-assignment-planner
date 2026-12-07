@@ -9,7 +9,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Assignment
         fields ="__all__"
-        reed_only_fields = ("id", "created_at")  # These fields are automatically generated and should not be modified by the user
+        read_only_fields = ("id", "created_at")  # These fields are automatically generated and should not be modified by the user
 
 
     def validate(self, data):
@@ -21,7 +21,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
 
         # The assignment must finish after it starts
         if start_date and end_date and end_date <= start_date:
-            raise serializers.ValidationError({"The assignment end date must be after the start date."})
+            raise serializers.ValidationError({"end_date": "The assignment end date must be after the start date."})
 
         # Ensure that financial fields are non-negative
         financial_fields = [
@@ -29,7 +29,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
             "annual_bonus_chf",
             "monthly_housing_gbp",
             "relocation_allowance_chf",
-            "moving_cost_gbp",
+            "moving_costs_gbp",
             "temporary_housing_gbp",
         
         ]
