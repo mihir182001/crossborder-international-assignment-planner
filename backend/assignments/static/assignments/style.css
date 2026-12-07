@@ -1,5 +1,6 @@
 
 /* General page styling */
+
 * {
     margin: 0;
     padding: 0;
@@ -23,7 +24,9 @@ button {
     cursor: pointer;
 }
 
+
 /* Top navigation */
+
 .topbar {
     background: #14243a;
     color: white;
@@ -74,7 +77,9 @@ button {
     font-size: 20px;
 }
 
+
 /* Main content */
+
 .container {
     width: 90%;
     max-width: 1250px;
@@ -127,7 +132,9 @@ button {
     margin-right: 6px;
 }
 
-/* Tabs */
+
+/* Dashboard tabs */
+
 .tabs {
     display: flex;
     gap: 8px;
@@ -162,7 +169,9 @@ button {
     display: block;
 }
 
+
 /* Section headings */
+
 .section-heading {
     display: flex;
     justify-content: space-between;
@@ -177,7 +186,9 @@ button {
     margin-bottom: 3px;
 }
 
-/* Forms */
+
+/* Assignment forms */
+
 .form-section {
     background: white;
     border: 1px solid #e3e8ef;
@@ -238,6 +249,9 @@ button {
     color: #718096;
 }
 
+
+/* Form buttons */
+
 .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -271,7 +285,15 @@ button {
     background: #d8eae3;
 }
 
-/* Results and summary cards */
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Cost calculation results */
+
 .results-section {
     margin-top: 35px;
 }
@@ -312,7 +334,9 @@ button {
     color: #20775e;
 }
 
-/* Tables */
+
+/* Cost breakdown tables */
+
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -347,9 +371,11 @@ td {
     background: #f0f7f3;
 }
 
-/* Assumptions and notices */
+
+/* Calculation assumptions */
+
 .assumptions-section {
-    background: #fff;
+    background: white;
     border: 1px solid #e3e8ef;
     border-radius: 10px;
     padding: 22px;
@@ -370,6 +396,9 @@ li {
     font-size: 13px;
 }
 
+
+/* Notices */
+
 .notice {
     background: #fff7e8;
     border-left: 4px solid #e4a83a;
@@ -379,7 +408,9 @@ li {
     font-size: 13px;
 }
 
-/* Messages */
+
+/* API messages */
+
 .message {
     display: none;
     padding: 12px 15px;
@@ -400,7 +431,9 @@ li {
     border: 1px solid #cce8d8;
 }
 
+
 /* Official source links */
+
 .source-list a {
     color: #247e67;
     text-decoration: none;
@@ -411,81 +444,9 @@ li {
     text-decoration: underline;
 }
 
-/* Footer */
-footer {
-    background: #14243a;
-    color: #d1dae6;
-    text-align: center;
-    padding: 23px 15px;
-    margin-top: 50px;
-}
-
-footer p {
-    font-size: 12px;
-    margin: 4px 0;
-}
-
-/* Mobile layout */
-@media (max-width: 900px) {
-    .summary-cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .topbar {
-        padding: 15px 5%;
-    }
-
-    .header-info {
-        display: none;
-    }
-
-    .container {
-        width: 94%;
-        margin: 22px auto;
-    }
-
-    .page-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .page-heading h2 {
-        font-size: 23px;
-    }
-
-    .form-grid,
-    .summary-cards {
-        grid-template-columns: 1fr;
-    }
-
-    .form-section {
-        padding: 17px;
-    }
-
-    .tab-button {
-        padding: 12px;
-        font-size: 12px;
-    }
-
-    .section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .form-actions {
-        justify-content: stretch;
-    }
-
-    .primary-button {
-        width: 100%;
-    }
-}
-
-
 
 /* Immigration route comparison */
+
 #immigration-routes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -494,7 +455,7 @@ footer p {
 }
 
 .immigration-route-card {
-    background: #ffffff;
+    background: white;
     border: 1px solid #e1e7ef;
     border-radius: 12px;
     padding: 22px;
@@ -587,9 +548,313 @@ footer p {
     text-decoration: underline;
 }
 
-/* Responsive immigration route layout */
+.eligibility-source {
+    margin-top: 5px;
+    font-size: 0.85rem;
+}
+
+.eligibility-source a {
+    color: #64748b;
+    text-decoration: underline;
+}
+
+.eligibility-source a:hover {
+    color: #167448;
+}
+
+
+/* UK income tax breakdown */
+
+.tax-breakdown-section {
+    margin-top: 25px;
+    padding: 26px;
+}
+
+.tax-breakdown-section > p {
+    color: #758196;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 24px;
+}
+
+
+/* Separate cards for each tax year */
+
+.tax-breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.tax-breakdown-card {
+    background: #fbfcfe;
+    border: 1px solid #e1e7ef;
+    border-radius: 10px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.tax-breakdown-card h5 {
+    color: #20344e;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 18px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.tax-breakdown-card h6 {
+    color: #247e67;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 22px 0 12px;
+}
+
+
+/* Tax year and region information */
+
+.tax-year-label {
+    display: inline-block;
+    background: #eaf5f0;
+    color: #24775f;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+
+/* Income calculation details */
+
+.tax-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+.tax-detail-row span {
+    color: #647187;
+}
+
+.tax-detail-row strong {
+    color: #20344e;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+}
+
+
+/* Tax band table */
+
+.tax-breakdown-card .table-wrapper {
+    border: 1px solid #e5eaf0;
+    border-radius: 7px;
+    overflow-x: auto;
+}
+
+.tax-breakdown-table {
+    min-width: 430px;
+    width: 100%;
+    font-size: 12px;
+}
+
+.tax-breakdown-table th {
+    background: #edf2f6;
+    color: #43516a;
+    padding: 12px 10px;
+    white-space: nowrap;
+}
+
+.tax-breakdown-table td {
+    padding: 12px 10px;
+    color: #526077;
+    white-space: nowrap;
+}
+
+.tax-breakdown-table tbody tr:hover {
+    background: #f5f8fa;
+}
+
+
+/* Total employer-paid tax */
+
+.tax-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #eaf5f0;
+    border: 1px solid #cce5d8;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 18px;
+}
+
+.tax-total-row span {
+    color: #286c57;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tax-total-row strong {
+    color: #167448;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* Official tax references */
+
+.tax-sources-list {
+    padding-left: 19px;
+    margin-top: 10px;
+}
+
+.tax-sources-list li {
+    margin-bottom: 9px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.tax-sources-list a {
+    color: #247e67;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.tax-sources-list a:hover {
+    text-decoration: underline;
+}
+
+
+/* Footer */
+
+footer {
+    background: #14243a;
+    color: #d1dae6;
+    text-align: center;
+    padding: 23px 15px;
+    margin-top: 50px;
+}
+
+footer p {
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+
+/* Tablet layout */
+
+@media (max-width: 900px) {
+
+    .summary-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tax-breakdown-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Smaller tablets and mobile devices */
+
 @media (max-width: 768px) {
+
     #immigration-routes {
         grid-template-columns: 1fr;
+    }
+
+    .tax-breakdown-card {
+        padding: 18px;
+    }
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    .topbar {
+        padding: 15px 5%;
+    }
+
+    .header-info {
+        display: none;
+    }
+
+    .container {
+        width: 94%;
+        margin: 22px auto;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-heading h2 {
+        font-size: 23px;
+    }
+
+    .form-grid,
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .form-section {
+        padding: 17px;
+    }
+
+    .tab-button {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+
+    .tax-breakdown-section {
+        padding: 17px;
+    }
+
+    .tax-breakdown-card {
+        padding: 15px;
+    }
+
+    .tax-detail-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .tax-detail-row strong {
+        text-align: left;
+    }
+
+    .tax-total-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tax-total-row strong {
+        font-size: 18px;
     }
 }

@@ -2,6 +2,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +18,7 @@
     <header class="topbar">
         <div class="brand">
             <div class="brand-icon">CB</div>
+
             <div>
                 <h1>CrossBorder</h1>
                 <p>International Assignment Planner</p>
@@ -25,7 +27,7 @@
 
         <div class="header-info">
             <span>Switzerland</span>
-            <span class="header-arrow">â†’</span>
+            <span class="header-arrow">→</span>
             <span>United Kingdom</span>
         </div>
     </header>
@@ -128,7 +130,6 @@
                             </select>
                         </div>
 
-                        <!-- Company relationship -->
                         <div class="form-group">
                             <label for="company-relationship">
                                 Company Relationship
@@ -267,7 +268,7 @@
 
                         <div class="form-group">
                             <label for="exchange-rate">
-                                Exchange Rate (Â£1 = CHF)
+                                Exchange Rate (£1 = CHF)
                             </label>
 
                             <input
@@ -293,7 +294,7 @@
 
                         <div class="form-group">
                             <label for="monthly-housing">
-                                Monthly Housing (Â£)
+                                Monthly Housing (£)
                             </label>
 
                             <input
@@ -323,7 +324,7 @@
 
                         <div class="form-group">
                             <label for="moving-costs">
-                                Moving Costs (Â£)
+                                Moving Costs (£)
                             </label>
 
                             <input
@@ -338,7 +339,7 @@
 
                         <div class="form-group">
                             <label for="temporary-housing">
-                                Temporary Housing (Â£)
+                                Temporary Housing (£)
                             </label>
 
                             <input
@@ -389,17 +390,17 @@
 
                     <div class="summary-card">
                         <p>Year 1 Employer Cost</p>
-                        <h3 id="year-1-total">Â£0.00</h3>
+                        <h3 id="year-1-total">£0.00</h3>
                     </div>
 
                     <div class="summary-card">
                         <p>Year 2 Employer Cost</p>
-                        <h3 id="year-2-total">Â£0.00</h3>
+                        <h3 id="year-2-total">£0.00</h3>
                     </div>
 
                     <div class="summary-card highlight-card">
                         <p>Total Two-Year Cost</p>
-                        <h3 id="two-year-total">Â£0.00</h3>
+                        <h3 id="two-year-total">£0.00</h3>
                     </div>
 
                     <div class="summary-card">
@@ -422,8 +423,8 @@
                             <thead>
                                 <tr>
                                     <th>Cost Component</th>
-                                    <th>Year 1 (Â£)</th>
-                                    <th>Year 2 (Â£)</th>
+                                    <th>Year 1 (£)</th>
+                                    <th>Year 2 (£)</th>
                                 </tr>
                             </thead>
 
@@ -471,7 +472,6 @@
                                     <td id="y2-temporary">-</td>
                                 </tr>
 
-                                <!-- These IDs must match script.js -->
                                 <tr class="total-row">
                                     <td>Total Employer Cost</td>
                                     <td id="y1-total">-</td>
@@ -483,6 +483,49 @@
                         </table>
 
                     </div>
+                </div>
+
+
+                <!-- Detailed UK Income Tax Breakdown -->
+                <div class="form-section tax-breakdown-section">
+
+                    <h4>UK Income Tax Breakdown</h4>
+
+                    <p>
+                        Detailed explanation of the income tax calculation,
+                        including tax bands, rates and employer-paid tax.
+                    </p>
+
+                    <div class="tax-breakdown-grid">
+
+                        <!-- Year 1 tax details -->
+                        <div class="tax-breakdown-card">
+
+                            <h5>Year 1 - 2026/27</h5>
+
+                            <div id="tax-breakdown-year-1">
+                                <p>
+                                    Tax breakdown will appear after calculation.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Year 2 tax details -->
+                        <div class="tax-breakdown-card">
+
+                            <h5>Year 2 - 2027/28</h5>
+
+                            <div id="tax-breakdown-year-2">
+                                <p>
+                                    Tax breakdown will appear after calculation.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
 
@@ -551,7 +594,7 @@
 
                     <div class="summary-card">
                         <p>Estimated Applicant Costs</p>
-                        <h3 id="visa-total">Â£0.00</h3>
+                        <h3 id="visa-total">£0.00</h3>
                     </div>
 
                 </div>
@@ -575,6 +618,27 @@
                         <strong>Important:</strong>
 
                         <span id="visa-note"></span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Immigration route comparison -->
+                <div class="form-section">
+
+                    <h4>Available Immigration Routes</h4>
+
+                    <p>
+                        Compare the Global Business Mobility routes
+                        that may apply to this assignment.
+                    </p>
+
+                    <div id="immigration-routes">
+
+                        <p>
+                            Immigration route assessments will appear here.
+                        </p>
 
                     </div>
 
@@ -706,4 +770,5 @@
     <script src="{% static 'assignments/script.js' %}"></script>
 
 </body>
+
 </html>

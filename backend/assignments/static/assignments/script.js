@@ -2,27 +2,36 @@
 const API_BASE_URL = "/api";
 const ASSIGNMENT_ID = 1;
 
-// Keep the saved assignment details available when the user edits the form.
 let savedAssignment = null;
 let immigrationLoaded = false;
 
 
-// Display a message to the user.
+// Display messages on the dashboard.
 function showMessage(elementId, message) {
     const messageElement = document.getElementById(elementId);
+
+    if (!messageElement) {
+        return;
+    }
+
     messageElement.textContent = message;
     messageElement.style.display = "block";
 }
 
 
-// Hide a message when it is no longer needed.
+// Hide dashboard messages.
 function hideMessage(elementId) {
     const messageElement = document.getElementById(elementId);
+
+    if (!messageElement) {
+        return;
+    }
+
     messageElement.style.display = "none";
 }
 
 
-// Make an API request and handle unsuccessful responses.
+// Send requests to the Django API.
 async function fetchApi(url, options = {}) {
     const response = await fetch(url, {
         ...options,
@@ -43,30 +52,36 @@ async function fetchApi(url, options = {}) {
 }
 
 
-// Format a number as British pounds.
+// Format amounts in British pounds.
 function formatMoney(amount) {
     return new Intl.NumberFormat("en-GB", {
         style: "currency",
         currency: "GBP",
         minimumFractionDigits: 2
-    }).format(Number(amount));
+    }).format(Number(amount || 0));
 }
 
 
-// Safely display a list of text items.
+// Display a list of items.
 function displayList(elementId, items) {
     const list = document.getElementById(elementId);
+
+    if (!list) {
+        return;
+    }
+
     list.replaceChildren();
 
-    items.forEach(item => {
+    (items || []).forEach(function (item) {
         const listItem = document.createElement("li");
+
         listItem.textContent = item;
         list.appendChild(listItem);
     });
 }
 
 
-// Fill the assignment form using the saved database record.
+// Populate the assignment form with saved information.
 function populateAssignmentForm(assignment) {
     const fields = {
         "employee-name": "employee_name",
@@ -87,17 +102,17 @@ function populateAssignmentForm(assignment) {
         "exchange-rate": "exchange_rate"
     };
 
-    Object.entries(fields).forEach(([elementId, fieldName]) => {
+    Object.entries(fields).forEach(function ([elementId, fieldName]) {
         const element = document.getElementById(elementId);
 
-        if (element) {
+        if (element && assignment[fieldName] !== undefined) {
             element.value = assignment[fieldName];
         }
     });
 }
 
 
-// Load the existing assignment when the dashboard opens.
+// Load the saved assignment when the dashboard opens.
 async function loadAssignment() {
     try {
         savedAssignment = await fetchApi(
@@ -106,7 +121,6 @@ async function loadAssignment() {
 
         populateAssignmentForm(savedAssignment);
 
-        // Display the existing calculation without changing the record.
         await loadCostEstimate();
 
     } catch (error) {
@@ -118,7 +132,7 @@ async function loadAssignment() {
 }
 
 
-// Retrieve the latest employer cost calculation.
+// Retrieve the latest assignment cost estimate.
 async function loadCostEstimate() {
     const result = await fetchApi(
         `${API_BASE_URL}/assignments/${ASSIGNMENT_ID}/cost-estimate/`
@@ -128,7 +142,7 @@ async function loadCostEstimate() {
 }
 
 
-// Update the database using the values entered in the form.
+// Save the form and calculate the updated assignment cost.
 async function calculateAssignmentCost() {
     const calculateButton = document.getElementById("calculate-button");
 
@@ -136,7 +150,11 @@ async function calculateAssignmentCost() {
     hideMessage("success-message");
 
     if (!savedAssignment) {
-        showMessage("error-message", "Assignment information is not available.");
+        showMessage(
+            "error-message",
+            "Assignment information is not available."
+        );
+
         return;
     }
 
@@ -144,26 +162,31 @@ async function calculateAssignmentCost() {
     calculateButton.textContent = "Calculating...";
 
     try {
-        // Keep the existing assignment details and replace editable values.
         const updatedAssignment = {
             ...savedAssignment,
+
             employee_name: document.getElementById("employee-name").value.trim(),
             employment_structure: document.getElementById("employment-structure").value,
             company_relationship: document.getElementById("company-relationship").value,
+
             home_city: document.getElementById("home-city").value.trim(),
             host_city: document.getElementById("host-city").value.trim(),
+
             start_date: document.getElementById("start-date").value,
             end_date: document.getElementById("end-date").value,
+
             annual_salary_chf: document.getElementById("annual-salary").value,
             annual_bonus_chf: document.getElementById("annual-bonus").value,
+
             monthly_housing_gbp: document.getElementById("monthly-housing").value,
             relocation_allowance_chf: document.getElementById("relocation-allowance").value,
             moving_costs_gbp: document.getElementById("moving-costs").value,
             temporary_housing_gbp: document.getElementById("temporary-housing").value,
+
             exchange_rate: document.getElementById("exchange-rate").value
         };
 
-        // Save the updated assignment through the Django API.
+        // Update the assignment in the database.
         savedAssignment = await fetchApi(
             `${API_BASE_URL}/assignments/${ASSIGNMENT_ID}/`,
             {
@@ -172,8 +195,11 @@ async function calculateAssignmentCost() {
             }
         );
 
-        // Request the updated Year 1 and Year 2 calculations.
+        // Calculate the updated employer costs.
         await loadCostEstimate();
+
+        // Assignment changes may affect the immigration assessment.
+        immigrationLoaded = false;
 
         showMessage(
             "success-message",
@@ -185,6 +211,7 @@ async function calculateAssignmentCost() {
             "error-message",
             "Unable to calculate assignment cost: " + error.message
         );
+
     } finally {
         calculateButton.disabled = false;
         calculateButton.textContent = "Calculate Assignment Cost";
@@ -192,13 +219,13 @@ async function calculateAssignmentCost() {
 }
 
 
-// Display the cost calculation returned by Django.
+// Display the employer cost calculation.
 function displayCostResults(result) {
     const year1 = result.year_1;
     const year2 = result.year_2;
     const summary = result.two_year_summary;
 
-    // Update the four summary cards.
+    // Update the summary cards.
     document.getElementById("year-1-total").textContent =
         formatMoney(year1.total_employer_cost_gbp);
 
@@ -211,19 +238,20 @@ function displayCostResults(result) {
     document.getElementById("cost-multiple").textContent =
         Number(summary.two_year_cost_multiple).toFixed(2) + "x";
 
+
     // Update the annual cost breakdown table.
     const tableRows = {
-        "salary": "gross_compensation_gbp",
-        "social": "swiss_employer_social_security_gbp",
-        "tax": "employer_paid_uk_tax_gbp",
-        "housing": "housing_cost_gbp",
-        "allowance": "relocation_allowance_gbp",
-        "moving": "moving_cost_gbp",
-        "temporary": "temporary_housing_cost_gbp",
-        "total": "total_employer_cost_gbp"
+        salary: "gross_compensation_gbp",
+        social: "swiss_employer_social_security_gbp",
+        tax: "employer_paid_uk_tax_gbp",
+        housing: "housing_cost_gbp",
+        allowance: "relocation_allowance_gbp",
+        moving: "moving_cost_gbp",
+        temporary: "temporary_housing_cost_gbp",
+        total: "total_employer_cost_gbp"
     };
 
-    Object.entries(tableRows).forEach(([rowName, fieldName]) => {
+    Object.entries(tableRows).forEach(function ([rowName, fieldName]) {
         document.getElementById(`y1-${rowName}`).textContent =
             formatMoney(year1[fieldName]);
 
@@ -231,12 +259,208 @@ function displayCostResults(result) {
             formatMoney(year2[fieldName]);
     });
 
-    // Display the assumptions used in the calculation.
+
+    // Display the detailed tax breakdown for both years.
+    displayTaxBreakdown(
+        year1.uk_tax_breakdown,
+        "tax-breakdown-year-1"
+    );
+
+    displayTaxBreakdown(
+        year2.uk_tax_breakdown,
+        "tax-breakdown-year-2"
+    );
+
+
+    // Display the calculation assumptions.
     displayList("assumptions-list", result.assumptions);
 }
 
 
-// Load immigration guidance from the Django API.
+// Display the detailed income tax calculation for one year.
+function displayTaxBreakdown(taxData, containerId) {
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!taxData) {
+        const message = document.createElement("p");
+
+        message.textContent = "Tax information is not available.";
+        container.appendChild(message);
+
+        return;
+    }
+
+
+    // Create a row showing a tax detail.
+    function addDetail(label, value) {
+        const row = document.createElement("div");
+        row.className = "tax-detail-row";
+
+        const labelElement = document.createElement("span");
+        labelElement.textContent = label;
+
+        const valueElement = document.createElement("strong");
+        valueElement.textContent = value;
+
+        row.append(labelElement, valueElement);
+
+        container.appendChild(row);
+    }
+
+
+    // Display the tax year and region.
+    const taxYear = document.createElement("p");
+
+    taxYear.className = "tax-year-label";
+    taxYear.textContent =
+        `Tax year: ${taxData.tax_year} | Region: ${taxData.tax_region}`;
+
+    container.appendChild(taxYear);
+
+
+    // Display income calculation details.
+    const incomeHeading = document.createElement("h6");
+
+    incomeHeading.textContent = "Income Calculation";
+    container.appendChild(incomeHeading);
+
+    addDetail("Gross income", formatMoney(taxData.gross_income));
+
+    addDetail(
+        "Personal allowance",
+        formatMoney(taxData.personal_allowance)
+    );
+
+    addDetail(
+        "Allowance taper starts at",
+        formatMoney(taxData.personal_allowance_taper_starts_at)
+    );
+
+    addDetail(
+        "Taxable income",
+        formatMoney(taxData.taxable_income)
+    );
+
+
+    // Create the tax band table.
+    const bandsHeading = document.createElement("h6");
+
+    bandsHeading.textContent = "Income Tax Bands";
+    container.appendChild(bandsHeading);
+
+    const tableWrapper = document.createElement("div");
+    tableWrapper.className = "table-wrapper";
+
+    const table = document.createElement("table");
+    table.className = "tax-breakdown-table";
+
+    const tableHead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    const headers = [
+        "Tax Band",
+        "Rate",
+        "Income Taxed",
+        "Tax Amount"
+    ];
+
+    headers.forEach(function (title) {
+        const header = document.createElement("th");
+
+        header.textContent = title;
+        headerRow.appendChild(header);
+    });
+
+    tableHead.appendChild(headerRow);
+    table.appendChild(tableHead);
+
+
+    // Add the figures for each tax band.
+    const tableBody = document.createElement("tbody");
+
+    (taxData.tax_bands || []).forEach(function (band) {
+        const row = document.createElement("tr");
+
+        const bandName = document.createElement("td");
+        bandName.textContent = band.name;
+
+        const rate = document.createElement("td");
+        rate.textContent = band.rate;
+
+        const income = document.createElement("td");
+        income.textContent = formatMoney(band.income_taxed);
+
+        const tax = document.createElement("td");
+        tax.textContent = formatMoney(band.tax_amount);
+
+        row.append(bandName, rate, income, tax);
+
+        tableBody.appendChild(row);
+    });
+
+    table.appendChild(tableBody);
+    tableWrapper.appendChild(table);
+
+    container.appendChild(tableWrapper);
+
+
+    // Display the total income tax.
+    const totalTax = document.createElement("div");
+
+    totalTax.className = "tax-total-row";
+
+    const totalLabel = document.createElement("span");
+    totalLabel.textContent = "Total Employer-paid UK Income Tax";
+
+    const totalValue = document.createElement("strong");
+    totalValue.textContent = formatMoney(taxData.total_tax);
+
+    totalTax.append(totalLabel, totalValue);
+
+    container.appendChild(totalTax);
+
+
+    // Display official tax references.
+    const sourcesHeading = document.createElement("h6");
+
+    sourcesHeading.textContent = "Official Tax References";
+    container.appendChild(sourcesHeading);
+
+    const sourcesList = document.createElement("ul");
+
+    sourcesList.className = "tax-sources-list";
+
+    (taxData.sources || []).forEach(function (source) {
+        const listItem = document.createElement("li");
+        const link = document.createElement("a");
+
+        link.textContent = source.name;
+
+        // Handle URLs returned as Markdown links as well as normal URLs.
+        const markdownLink = (source.url || "").match(
+            /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/
+        );
+
+        link.href = markdownLink ? markdownLink[2] : source.url;
+
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        listItem.appendChild(link);
+        sourcesList.appendChild(listItem);
+    });
+
+    container.appendChild(sourcesList);
+}
+
+
+// Load immigration information from the Django API.
 async function loadImmigrationInformation() {
     const loadButton = document.getElementById("load-immigration");
 
@@ -251,6 +475,7 @@ async function loadImmigrationInformation() {
         );
 
         displayImmigrationResults(information);
+
         immigrationLoaded = true;
 
     } catch (error) {
@@ -258,6 +483,7 @@ async function loadImmigrationInformation() {
             "immigration-error",
             "Unable to load immigration information: " + error.message
         );
+
     } finally {
         loadButton.disabled = false;
         loadButton.textContent = "Load Immigration Information";
@@ -265,14 +491,15 @@ async function loadImmigrationInformation() {
 }
 
 
-// Display immigration information in the dashboard.
+// Display the immigration information.
 function displayImmigrationResults(information) {
     const visa = information.recommended_work_visa;
     const visitor = information.business_visit_before_assignment;
     const costs = information.application_costs;
     const processing = information.processing_time;
 
-    // Display Global Business Mobility route comparisons.
+
+    // Display immigration route comparisons.
     displayImmigrationRoutes(information.immigration_routes || []);
 
     document.getElementById("employee-nationality").textContent =
@@ -284,8 +511,11 @@ function displayImmigrationResults(information) {
     document.getElementById("visa-total").textContent =
         formatMoney(costs.estimated_applicant_total_gbp);
 
+
     // Work visa information.
-    document.getElementById("visa-route").textContent = visa.route;
+    document.getElementById("visa-route").textContent =
+        visa.route;
+
     document.getElementById("visa-description").textContent =
         visa.suitable_for;
 
@@ -293,6 +523,7 @@ function displayImmigrationResults(information) {
         visa.important_note;
 
     displayList("visa-requirements", visa.requirements);
+
 
     // Business visitor information.
     document.getElementById("visitor-visa").textContent =
@@ -307,7 +538,8 @@ function displayImmigrationResults(information) {
     displayList("visitor-activities", visitor.permitted_activities);
     displayList("visitor-restrictions", visitor.restrictions);
 
-    // Application costs and processing times.
+
+    // Visa application costs and processing times.
     document.getElementById("visa-application-fee").textContent =
         formatMoney(costs.work_visa_application_outside_uk_gbp);
 
@@ -323,17 +555,20 @@ function displayImmigrationResults(information) {
     document.getElementById("processing-inside").textContent =
         processing.inside_uk;
 
+
     // Employer responsibilities.
     displayList(
         "employer-obligations",
         information.employer_obligations
     );
 
-    // Create clickable links to official government guidance.
+
+    // Create links to official government sources.
     const sourceList = document.getElementById("official-sources");
+
     sourceList.replaceChildren();
 
-    information.official_sources.forEach(source => {
+    (information.official_sources || []).forEach(function (source) {
         const listItem = document.createElement("li");
         const link = document.createElement("a");
 
@@ -348,7 +583,7 @@ function displayImmigrationResults(information) {
 }
 
 
-// Display available Global Business Mobility immigration routes.
+// Display the available Global Business Mobility routes.
 function displayImmigrationRoutes(routes) {
     const routesContainer = document.getElementById("immigration-routes");
 
@@ -357,74 +592,94 @@ function displayImmigrationRoutes(routes) {
     if (!routes || routes.length === 0) {
         routesContainer.textContent =
             "No immigration route assessments are available.";
+
         return;
     }
 
-    routes.forEach(route => {
-        // Create the immigration route card.
+    routes.forEach(function (route) {
         const card = document.createElement("div");
+
         card.className = "immigration-route-card";
+
 
         // Route heading.
         const heading = document.createElement("h4");
+
         heading.textContent = route.route;
 
-        // Assessment status badge.
+
+        // Assessment status.
         const status = document.createElement("span");
+
         status.className = "route-status";
 
         const routeStatus = (route.status || "").toLowerCase();
 
         if (routeStatus.includes("conditional")) {
             status.classList.add("conditional");
+
         } else if (
             routeStatus.includes("relevant") &&
             !routeStatus.includes("not indicated")
         ) {
             status.classList.add("relevant");
+
         } else {
             status.classList.add("not-indicated");
         }
 
         status.textContent = `Assessment: ${route.status}`;
 
+
         // Route description.
         const description = document.createElement("p");
+
         description.className = "immigration-route-description";
         description.textContent = route.description;
 
-        // Processing time information.
+
+        // Processing time.
         const processing = document.createElement("p");
+
         processing.className = "route-detail";
 
         const processingLabel = document.createElement("strong");
+
         processingLabel.textContent = "Processing time: ";
 
         processing.append(
             processingLabel,
-            document.createTextNode(route.processing_time || "Not available")
+            document.createTextNode(
+                route.processing_time || "Not available"
+            )
         );
 
-        // Maximum stay information.
+
+        // Maximum stay.
         const maximumStay = document.createElement("p");
+
         maximumStay.className = "route-detail";
 
         const maximumStayLabel = document.createElement("strong");
+
         maximumStayLabel.textContent = "Maximum stay: ";
 
         maximumStay.append(
             maximumStayLabel,
-            document.createTextNode(route.maximum_stay || "Not available")
+            document.createTextNode(
+                route.maximum_stay || "Not available"
+            )
         );
 
-        // Eligibility criteria heading.
+
+        // Eligibility criteria.
         const criteriaHeading = document.createElement("h5");
+
         criteriaHeading.textContent = "Eligibility criteria";
 
         const criteriaList = document.createElement("ul");
 
-        // Add individual eligibility criteria.
-        (route.eligibility_criteria || []).forEach(criterion => {
+        (route.eligibility_criteria || []).forEach(function (criterion) {
             const item = document.createElement("li");
 
             if (criterion.url) {
@@ -436,14 +691,34 @@ function displayImmigrationRoutes(routes) {
                 link.rel = "noopener noreferrer";
 
                 item.appendChild(link);
+
             } else {
                 item.textContent = criterion.description;
+            }
+
+
+            // Display the official source separately.
+            if (criterion.source_url) {
+                const source = document.createElement("div");
+
+                source.className = "eligibility-source";
+
+                const sourceLink = document.createElement("a");
+
+                sourceLink.textContent = "Official GOV.UK source";
+                sourceLink.href = criterion.source_url;
+                sourceLink.target = "_blank";
+                sourceLink.rel = "noopener noreferrer";
+
+                source.appendChild(sourceLink);
+                item.appendChild(source);
             }
 
             criteriaList.appendChild(item);
         });
 
-        // Add all elements to the route card.
+
+        // Add the information to the route card.
         card.append(
             heading,
             status,
@@ -454,28 +729,34 @@ function displayImmigrationRoutes(routes) {
             criteriaList
         );
 
-        // Add the completed card to the dashboard.
         routesContainer.appendChild(card);
     });
 }
 
 
-// Switch between the two dashboard tabs.
+// Switch between the dashboard tabs.
 function setupTabs() {
     const tabButtons = document.querySelectorAll(".tab-button");
     const tabContents = document.querySelectorAll(".tab-content");
 
-    tabButtons.forEach(button => {
-        button.addEventListener("click", async () => {
+    tabButtons.forEach(function (button) {
+        button.addEventListener("click", async function () {
             const targetTab = button.dataset.tab;
 
-            tabButtons.forEach(item => item.classList.remove("active"));
-            tabContents.forEach(item => item.classList.remove("active"));
+            tabButtons.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            tabContents.forEach(function (item) {
+                item.classList.remove("active");
+            });
 
             button.classList.add("active");
+
             document.getElementById(targetTab).classList.add("active");
 
-            // Load immigration data when the user opens that tab.
+
+            // Load immigration information when its tab is opened.
             if (targetTab === "immigration-tab" && !immigrationLoaded) {
                 await loadImmigrationInformation();
             }
@@ -484,8 +765,8 @@ function setupTabs() {
 }
 
 
-// Connect the dashboard buttons to their functions.
-document.addEventListener("DOMContentLoaded", () => {
+// Set up the dashboard once the page has loaded.
+document.addEventListener("DOMContentLoaded", function () {
     setupTabs();
 
     document.getElementById("calculate-button").addEventListener(
@@ -498,6 +779,5 @@ document.addEventListener("DOMContentLoaded", () => {
         loadImmigrationInformation
     );
 
-    // Load the saved assignment as soon as the dashboard opens.
     loadAssignment();
 });
