@@ -100,18 +100,15 @@ def build_immigration_routes(assignment):
         "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
         "eligibility_criteria": [
             create_eligibility_criterion(
-                "The UK employer must be an approved sponsor.",
-                "approved by the Home Office as a sponsor",
+                "The UK employer must be an approved sponsor approved by the Home Office as a sponsor",
                 "https://www.gov.uk/senior-specialist-worker-visa"
             ),
             create_eligibility_criterion(
                 "The employee must have a valid Certificate of Sponsorship.",
-                "valid certificate of sponsorship",
                 "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
             ),
             create_eligibility_criterion(
-                "The job must use an eligible occupation code.",
-                "eligible occupations",
+                "The employee must have worked for the oversees employer for atleast 12 months unless earning GBP 73,900 or more.",
                 "https://www.gov.uk/senior-specialist-worker-visa/eligibility"
             ),
             create_eligibility_criterion(
@@ -156,6 +153,9 @@ def build_immigration_routes(assignment):
                 "The job must use an eligible occupation code.",
                 "eligible occupations",
                 "https://www.gov.uk/uk-expansion-worker-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The salary  must be paid at least £52,500 per year or the ‘going rate’ for your job - whichever is higher"
             )
         ],
         "official_url": (
@@ -176,8 +176,18 @@ def build_immigration_routes(assignment):
             "programme leading to a managerial or specialist role."
         ),
         "maximum_stay": "Up to 12 months.",
-        "processing_time": "Usually 3 weeks outside the UK.",
+        "processing_time": "Usually 8 weeks inside the UK.",
         "eligibility_criteria": [
+            create_eligibility_criterion(
+               "Have a valid certificate of sponsorship from your employer.",
+               "valid certificate of sponsorship",
+               "https://www.gov.uk/graduate-trainee-visa/eligibility" 
+            ),
+            create_eligibility_criterion(
+                "The employee must be paid at least £27,300 or 70% of the ‘going rate’ for your job - whichever is higher."
+                "£27,300 or 70% of the going rate for your job",
+                "https://www.gov.uk/graduate-trainee-visa/eligibility"
+            ),
             create_eligibility_criterion(
                 "The employee must be part of a graduate training programme.",
                 "graduate training programme",
@@ -210,13 +220,23 @@ def build_immigration_routes(assignment):
         "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
         "eligibility_criteria": [
             create_eligibility_criterion(
-                "The service must be covered by a qualifying trade agreement.",
-                "international trade agreement",
+                "Have a valid certificate of sponsorship from your employer.",
+                "valid certificate of sponsorship",
                 "https://www.gov.uk/service-supplier-visa/eligibility"
             ),
             create_eligibility_criterion(
-                "The UK business must be an approved sponsor.",
-                "approved sponsor",
+                "Must have worked for thier ovrrsees employer for atleast 12 months.",
+                "atleast 12 months of professional experience",
+                "https://www.gov.uk/service-supplier-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The job must use an eligible occupation code."
+                "list of eligible occupations",
+                "https://www.gov.uk/service-supplier-visa/eligibility"
+            ),
+            create_eligibility_criterion(
+                "The applicant must meet the relevant nationality, qualification and service requirements under the applicable trade agreement.",
+                "eligible under the relevant international trade agreement",
                 "https://www.gov.uk/service-supplier-visa/eligibility"
             )
         ],
@@ -240,7 +260,7 @@ def build_immigration_routes(assignment):
             "qualifying high-value contract."
         ),
         "maximum_stay": "Up to 2 years.",
-        "processing_time": "Usually 3 weeks outside the UK or 8 weeks inside the UK.",
+        "processing_time": "Usually 3 weeks outside the UK or 3 weeks inside the UK.",
         "eligibility_criteria": [
             create_eligibility_criterion(
                 "The contract must be worth at least £50 million.",
