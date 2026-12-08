@@ -1,11 +1,10 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from urllib.parse import quote
 
 # UK income tax rules for the 2026/2027 and 2027/2028 tax years.
 
-
 TAX_YEARS = ["2026/27", "2027/28"]
 TAX_REGION = "England"
-
 PERSONAL_ALLOWANCE = Decimal("12570.00")
 PERSONAL_ALLOWANCE_TAPER_LIMIT = Decimal("100000.00")
 BASIC_RATE_LIMIT = Decimal("37700.00")
@@ -28,6 +27,19 @@ TAX_SOURCES = [
         ),
     },
 ]
+
+TAX_RATE_SOURCE_URL = (
+    "https://www.gov.uk/government/publications/"
+    "budget-2026-overview-of-tax-legislation-and-rates-ootlar/"
+    "annex-a-rates-and-allowances"
+)
+
+def tax_source_link(text, url=TAX_RATE_SOURCE_URL):
+    """
+    Create a GOV.UK link that shows the relevant tax rule.
+    """
+    encoded_text = quote(text, safe="")
+    return f"{url}#:~:text={encoded_text}"
 
 def calculate_uk_income_tax(gross_income, tax_year=None):
     """
@@ -74,6 +86,9 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
             "rate_decimal": BASIC_RATE,
             "income_taxed": basic_rate_income.quantize(PENCE),
             "tax_amount": basic_rate_tax.quantize(PENCE),
+            "text": "Basic rate 20%",
+            "source_url": TAX_RATE_SOURCE_URL,
+            "url": tax_source_link("Basic rate 20%"),
         },
         {
             "name": "Higher Rate",
@@ -82,6 +97,9 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
             "rate_decimal": HIGHER_RATE,
             "income_taxed": higher_rate_income.quantize(PENCE),
             "tax_amount": higher_rate_tax.quantize(PENCE),
+            "text": "Higher rate 40%",
+            "source_url": TAX_RATE_SOURCE_URL,
+            "url": tax_source_link("Higher rate 40%"),
         },
         {
             "name": "Additional Rate",
@@ -90,6 +108,9 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
             "rate_decimal": ADDITIONAL_RATE,
             "income_taxed": additional_rate_income.quantize(PENCE),
             "tax_amount": additional_rate_tax.quantize(PENCE),
+            "text": "Additional rate 45%",
+            "source_url": TAX_RATE_SOURCE_URL,
+            "url": tax_source_link("Additional rate 45%"),
         },
     ]
 
@@ -100,6 +121,12 @@ def calculate_uk_income_tax(gross_income, tax_year=None):
         "currency": "GBP",
         "gross_income": gross_income.quantize(PENCE),
         "personal_allowance": personal_allowance.quantize(PENCE),
+        "personal_allowance_reference": {
+            "text": "Personal allowance GBP 12,570",
+            "source_url": TAX_RATE_SOURCE_URL,
+            "url": tax_source_link("Personal allowance GBP 12,570"),
+
+        },
         "personal_allowance_taper_starts_at": (
             PERSONAL_ALLOWANCE_TAPER_LIMIT.quantize(PENCE)
         ),

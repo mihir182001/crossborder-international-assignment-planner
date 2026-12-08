@@ -332,10 +332,16 @@ function displayTaxBreakdown(taxData, containerId) {
 
     addDetail("Gross income", formatMoney(taxData.gross_income));
 
-    addDetail(
-        "Personal allowance",
-        formatMoney(taxData.personal_allowance)
-    );
+    addDetail("Personal allowance", formatMoney(taxData.personal_allowance));
+    const allowanceReference = taxData.personal_allowance_reference;
+    if (allowanceReference && allowanceReference.url) {
+        const referenceLink = document.createElement("a");
+        referenceLink.textContent = allowanceReference.text;
+        referenceLink.href = allowanceReference.url;
+        referenceLink.target = "_blank";
+        referenceLink.rel = "noopener noreferrer";
+        container.appendChild(referenceLink);
+    }
 
     addDetail(
         "Allowance taper starts at",
@@ -391,7 +397,17 @@ function displayTaxBreakdown(taxData, containerId) {
         bandName.textContent = band.name;
 
         const rate = document.createElement("td");
-        rate.textContent = band.rate;
+        if (band.url) {
+            const link = document.createElement("a");
+            link.textContent = band.rate;
+            link.href = band.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            rate.className = "tax-rate-link";
+            rate.appendChild(link);
+        } else {
+            rate.textContent = band.rate;
+        }
 
         const income = document.createElement("td");
         income.textContent = formatMoney(band.income_taxed);

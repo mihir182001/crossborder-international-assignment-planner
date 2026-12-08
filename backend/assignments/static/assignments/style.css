@@ -682,6 +682,26 @@ li {
 }
 
 
+/* Links to the official tax rules */
+
+.tax-source-link {
+    color: #247e67;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.tax-source-link:hover {
+    color: #167448;
+}
+
+.tax-source-link:focus {
+    outline: 2px solid #299477;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+
 /* Total employer-paid tax */
 
 .tax-total-row {
@@ -753,7 +773,6 @@ footer p {
 /* Tablet layout */
 
 @media (max-width: 900px) {
-
     .summary-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -767,7 +786,6 @@ footer p {
 /* Smaller tablets and mobile devices */
 
 @media (max-width: 768px) {
-
     #immigration-routes {
         grid-template-columns: 1fr;
     }
@@ -781,7 +799,6 @@ footer p {
 /* Mobile layout */
 
 @media (max-width: 600px) {
-
     .topbar {
         padding: 15px 5%;
     }
